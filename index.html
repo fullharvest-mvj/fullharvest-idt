@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FullHarvest — Every Harvest Has Value</title>
+  <meta name="description" content="Every Harvest Has Value — Farm-to-buyer marketplace connecting Indian farmers with households, restaurants, and processors across Grade A, B, and C harvests." />
+  <meta property="og:title" content="FullHarvest — Every Harvest Has Value" />
+  <meta property="og:description" content="Every Harvest Has Value — Farm-to-buyer marketplace connecting Indian farmers with households, restaurants, and processors across Grade A, B, and C harvests." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Kannada"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            harvest: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            grain: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', system-ui, sans-serif;
+      background-color: #f6f8f6;
+      color: #0f1f18;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .text-balance {
+      text-wrap: balance;
+    }
+    .hero-mesh {
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 10%, rgba(245, 158, 11, 0.16), transparent 55%),
+        radial-gradient(ellipse 70% 70% at 88% 20%, rgba(16, 185, 129, 0.24), transparent 58%),
+        linear-gradient(160deg, #022c22 0%, #064e3b 52%, #065f46 100%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+  <!-- Firebase v10 Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-emerald-950">
+
+  <!-- Sticky Emerald-Green Navbar -->
+  <header class="sticky top-0 z-40 bg-emerald-900/95 backdrop-blur-md border-b border-emerald-800/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
+      <!-- Brand Zone -->
+      <a href="#top" class="flex items-center gap-2 text-white font-extrabold text-xl tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-md px-1">
+        <span aria-hidden="true" class="text-2xl leading-none">🌾</span>
+        <span>Full<span class="text-amber-400">Harvest</span></span>
+      </a>
+
+      <!-- Navigation & Actions -->
+      <nav class="flex items-center gap-2 sm:gap-5 shrink-0" aria-label="Primary Navigation">
+        <a
+          href="#farmer-portal"
+          data-i18n="navFarmerPortal"
+          class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-50 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 py-1.5 px-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          <span>👨‍🌾</span>
+          <span>Farmer Portal</span>
+        </a>
+
+        <button
+          id="langToggleBtn"
+          type="button"
+          onclick="toggleLanguage()"
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-50 bg-emerald-800/90 hover:bg-emerald-700 border border-emerald-600/70 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          aria-label="Toggle language between English and Kannada"
+        >
+          <span aria-hidden="true">🌐</span>
+          <span id="langToggleLabel">ಕನ್ನಡ</span>
+        </button>
+
+        <button
+          id="openCartBtn"
+          type="button"
+          onclick="openCartModal()"
+          class="relative inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-emerald-950 font-bold text-sm px-3.5 sm:px-4 py-2 rounded-lg shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          aria-label="Open shopping cart"
+        >
+          <span aria-hidden="true" class="text-base leading-none">🛒</span>
+          <span data-i18n="navCart" class="hidden xs:inline">Cart</span>
+          <span
+            id="cartBadge"
+            class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-extrabold rounded-full bg-emerald-950 text-amber-300 tabular-nums"
+          >0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="flex-1">
+
+    <!-- Hero Banner with 3 Grade Tier Cards -->
+    <section class="hero-mesh text-white relative overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20">
+        <div class="max-w-3xl">
+          <p class="text-amber-300 font-semibold text-sm tracking-wide mb-3" data-i18n="heroKicker">
+            Direct from Karnataka Farms · Zero Middlemen
+          </p>
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-balance" data-i18n="heroTitle">
+            Every Harvest Has Value
+          </h1>
+          <p class="mt-4 text-base sm:text-lg text-emerald-100/90 leading-relaxed max-w-2xl" data-i18n="heroSubtitle">
+            Rescue farm-fresh produce across every grade. Buy Grade A for homes, save 35% on Grade B for restaurants, and 60% on Grade C for processing—while farmers earn fair value on 100% of their crop.
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href="#marketplace"
+              class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-sm sm:text-base px-6 py-3 rounded-xl shadow-md transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <span aria-hidden="true">🥬</span>
+              <span data-i18n="heroShopBtn">Browse Crops</span>
+            </a>
+            <a
+              href="#farmer-portal"
+              class="inline-flex items-center gap-2 bg-emerald-800/80 hover:bg-emerald-700/90 border border-emerald-500/50 text-white font-semibold text-sm sm:text-base px-6 py-3 rounded-xl transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            >
+              <span aria-hidden="true">👨‍🌾</span>
+              <span data-i18n="heroSellBtn">List Your Harvest</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 3 Grade Cards -->
+        <div class="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-stretch">
+          <!-- Grade A Card -->
+          <button
+            type="button"
+            onclick="selectGradeFromHero('A')"
+            class="group text-left bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/20 hover:border-amber-300/70 rounded-2xl p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-3xl leading-none" aria-hidden="true">🏠</span>
+                <span class="text-xs font-bold text-emerald-100 tabular-nums" data-i18n="tierAPriceTag">Standard Price</span>
+              </div>
+              <h2 class="text-xl font-bold text-white group-hover:text-amber-200 transition-colors" data-i18n="tierATitle">
+                Grade A · Daily Fresh
+              </h2>
+              <p class="mt-1.5 text-sm text-emerald-100/85 leading-relaxed" data-i18n="tierADesc">
+                Handpicked, uniform, market-ready harvest crafted for everyday family kitchens and fresh tables.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs font-semibold text-amber-300">
+              <span data-i18n="tierABuyer">For Homes &amp; Families</span>
+              <span aria-hidden="true" class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </button>
+
+          <!-- Grade B Card -->
+          <button
+            type="button"
+            onclick="selectGradeFromHero('B')"
+            class="group text-left bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-amber-300/40 hover:border-amber-300 rounded-2xl p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-3xl leading-none" aria-hidden="true">🍽️</span>
+                <span class="text-xs font-bold text-amber-300 tabular-nums" data-i18n="tierBPriceTag">35% Off MRP</span>
+              </div>
+              <h2 class="text-xl font-bold text-white group-hover:text-amber-200 transition-colors" data-i18n="tierBTitle">
+                Grade B · Restaurant Bulk
+              </h2>
+              <p class="mt-1.5 text-sm text-emerald-100/85 leading-relaxed" data-i18n="tierBDesc">
+                Identical taste and nutrition with minor size or shape quirks. Ideal for hotels, caterers, and PGs.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs font-semibold text-amber-300">
+              <span data-i18n="tierBBuyer">For Kitchens &amp; Bulk Buyers</span>
+              <span aria-hidden="true" class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </button>
+
+          <!-- Grade C Card -->
+          <button
+            type="button"
+            onclick="selectGradeFromHero('C')"
+            class="group text-left bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/20 hover:border-amber-300/70 rounded-2xl p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-3xl leading-none" aria-hidden="true">🏭</span>
+                <span class="text-xs font-bold text-amber-300 tabular-nums" data-i18n="tierCPriceTag">60% Off MRP</span>
+              </div>
+              <h2 class="text-xl font-bold text-white group-hover:text-amber-200 transition-colors" data-i18n="tierCTitle">
+                Grade C · Processing
+              </h2>
+              <p class="mt-1.5 text-sm text-emerald-100/85 leading-relaxed" data-i18n="tierCDesc">
+                Ripe, surplus, and cosmetically imperfect produce priced for purees, juices, pickles, and chutneys.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs font-semibold text-amber-300">
+              <span data-i18n="tierCBuyer">For Food Makers &amp; Processors</span>
+              <span aria-hidden="true" class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Marketplace Section -->
+    <section id="marketplace" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <!-- Section Heading -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-emerald-900/10">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-950" data-i18n="marketTitle">
+            Live Harvest Marketplace
+          </h2>
+          <p class="mt-1 text-sm sm:text-base text-emerald-900/70" data-i18n="marketSubtitle">
+            Fresh stock synced directly from farmers across Karnataka. Prices shown in ₹ per kg.
+          </p>
+        </div>
+        <div class="text-xs sm:text-sm font-medium text-emerald-800 tabular-nums" id="cropCountSummary">
+          6 harvests available
+        </div>
+      </div>
+
+      <!-- Grade Filter Tabs + Search Bar -->
+      <div class="mt-6 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <!-- Segmented Grade Filter Tabs -->
+        <div
+          class="inline-flex items-center gap-1 p-1 bg-emerald-900/[0.06] rounded-xl overflow-x-auto max-w-full"
+          role="tablist"
+          aria-label="Filter crops by grade"
+        >
+          <button
+            type="button"
+            data-grade="ALL"
+            onclick="setGradeFilter('ALL')"
+            role="tab"
+            aria-selected="true"
+            class="grade-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer bg-emerald-900 text-white shadow-sm"
+            data-i18n="filterAll"
+          >
+            All Grades
+          </button>
+          <button
+            type="button"
+            data-grade="A"
+            onclick="setGradeFilter('A')"
+            role="tab"
+            aria-selected="false"
+            class="grade-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer text-emerald-900/80 hover:text-emerald-950 hover:bg-white/60"
+            data-i18n="filterA"
+          >
+            Grade A
+          </button>
+          <button
+            type="button"
+            data-grade="B"
+            onclick="setGradeFilter('B')"
+            role="tab"
+            aria-selected="false"
+            class="grade-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer text-emerald-900/80 hover:text-emerald-950 hover:bg-white/60"
+            data-i18n="filterB"
+          >
+            Grade B · -35%
+          </button>
+          <button
+            type="button"
+            data-grade="C"
+            onclick="setGradeFilter('C')"
+            role="tab"
+            aria-selected="false"
+            class="grade-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer text-emerald-900/80 hover:text-emerald-950 hover:bg-white/60"
+            data-i18n="filterC"
+          >
+            Grade C · -60%
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative w-full lg:w-80">
+          <span aria-hidden="true" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none">🔍</span>
+          <input
+            id="searchInput"
+            type="search"
+            oninput="handleSearch()"
+            placeholder="Search crop, farmer, or village..."
+            data-i18n-placeholder="searchPlaceholder"
+            class="w-full pl-10 pr-4 py-2.5 bg-white border border-emerald-900/15 rounded-xl text-sm text-emerald-950 placeholder:text-emerald-900/45 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 shadow-xs transition-all"
+          />
+        </div>
+      </div>
+
+      <!-- Crop Cards Grid -->
+      <div id="cropsGrid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden mt-12 text-center py-14 px-6 bg-white rounded-2xl border border-emerald-900/10">
+        <div class="text-5xl mb-3" aria-hidden="true">🌾</div>
+        <h3 class="text-lg font-bold text-emerald-950" data-i18n="emptyTitle">No matching harvests found</h3>
+        <p class="mt-1 text-sm text-emerald-900/65 max-w-md mx-auto" data-i18n="emptyDesc">
+          Try clearing your search or switching grade tabs to browse all available crops.
+        </p>
+        <button
+          type="button"
+          onclick="resetFilters()"
+          class="mt-5 inline-flex items-center gap-1.5 bg-emerald-900 hover:bg-emerald-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
+          data-i18n="emptyReset"
+        >
+          Show All Crops
+        </button>
+      </div>
+    </section>
+
+    <!-- Farmer Portal Section -->
+    <section id="farmer-portal" class="bg-emerald-950 text-white py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <!-- Left Editorial Column -->
+          <div class="lg:col-span-5">
+            <p class="text-amber-300 text-sm font-semibold mb-2" data-i18n="portalKicker">
+              For Growers &amp; FPOs
+            </p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-balance" data-i18n="portalTitle">
+              Farmer Portal
+            </h2>
+            <p class="mt-4 text-emerald-100/85 text-base leading-relaxed" data-i18n="portalSubtitle">
+              List your daily harvest in seconds—whether Grade A, B, or C. Your listing goes live immediately on the marketplace for families, restaurants, and food processors.
+            </p>
+
+            <div class="mt-8 space-y-5 pt-6 border-t border-emerald-800/80">
+              <div class="flex items-start gap-3.5">
+                <span class="text-2xl leading-none mt-0.5" aria-hidden="true">💰</span>
+                <div>
+                  <h3 class="font-bold text-white text-sm sm:text-base" data-i18n="portalBenefit1Title">Zero Commission on Grade B &amp; C</h3>
+                  <p class="text-sm text-emerald-100/75 mt-0.5" data-i18n="portalBenefit1Desc">Turn surplus and slightly bruised crops into guaranteed income instead of farm waste.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3.5">
+                <span class="text-2xl leading-none mt-0.5" aria-hidden="true">⚡</span>
+                <div>
+                  <h3 class="font-bold text-white text-sm sm:text-base" data-i18n="portalBenefit2Title">Instant Live Listing</h3>
+                  <p class="text-sm text-emerald-100/75 mt-0.5" data-i18n="portalBenefit2Desc">Submitted crops sync directly to our buyer board with live kg stock tracking.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3.5">
+                <span class="text-2xl leading-none mt-0.5" aria-hidden="true">🚚</span>
+                <div>
+                  <h3 class="font-bold text-white text-sm sm:text-base" data-i18n="portalBenefit3Title">Direct Farm Pickup</h3>
+                  <p class="text-sm text-emerald-100/75 mt-0.5" data-i18n="portalBenefit3Desc">Bulk buyers coordinate village-level collection with transparent weighing.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Form Column -->
+          <div class="lg:col-span-7">
+            <form
+              id="farmerForm"
+              onsubmit="handleFarmerSubmit(event)"
+              class="bg-white text-emerald-950 rounded-2xl p-6 sm:p-8 shadow-xl border border-emerald-900/10"
+            >
+              <div class="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-emerald-900/10">
+                <div>
+                  <h3 class="text-xl font-bold text-emerald-950" data-i18n="formTitle">Post a New Harvest</h3>
+                  <p class="text-sm text-emerald-900/65 mt-0.5" data-i18n="formSubtitle">All fields are saved directly to FullHarvest Firestore.</p>
+                </div>
+                <span class="text-3xl leading-none" aria-hidden="true">👨‍🌾</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                <!-- Farmer Name -->
+                <div>
+                  <label for="farmerName" class="block text-sm font-semibold text-emerald-950 mb-1.5" data-i18n="labelFarmerName">
+                    Farmer Name
+                  </label>
+                  <input
+                    id="farmerName"
+                    type="text"
+                    required
+                    placeholder="e.g. Mahesh Gowda"
+                    class="w-full px-3.5 py-2.5 bg-emerald-50/40 border border-emerald-900/20 rounded-xl text-sm text-emerald-950 placeholder:text-emerald-900/40 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 transition-all"
+                  />
+                </div>
+
+                <!-- Village -->
+                <div>
+                  <label for="farmerVillage" class="block text-sm font-semibold text-emerald-950 mb-1.5" data-i18n="labelVillage">
+                    Village / Taluk
+                  </label>
+                  <input
+                    id="farmerVillage"
+                    type="text"
+                    required
+                    placeholder="e.g. Kolar, Karnataka"
+                    class="w-full px-3.5 py-2.5 bg-emerald-50/40 border border-emerald-900/20 rounded-xl text-sm text-emerald-950 placeholder:text-emerald-900/40 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 transition-all"
+                  />
+                </div>
+
+                <!-- Crop Name -->
+                <div>
+                  <label for="cropName" class="block text-sm font-semibold text-emerald-950 mb-1.5" data-i18n="labelCropName">
+                    Crop Name
+                  </label>
+                  <input
+                    id="cropName"
+                    type="text"
+                    required
+                    placeholder="e.g. Tomatoes, Onions, Mangoes"
+                    class="w-full px-3.5 py-2.5 bg-emerald-50/40 border border-emerald-900/20 rounded-xl text-sm text-emerald-950 placeholder:text-emerald-900/40 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 transition-all"
+                  />
+                </div>
+
+                <!-- Grade -->
+                <div>
+                  <label for="cropGrade" class="block text-sm font-semibold text-emerald-950 mb-1.5" data-i18n="labelGrade">
+                    Harvest Grade
+                  </label>
+                  <select
+                    id="cropGrade"
+                    required
+                    onchange="updateFormHint()"
+                    class="w-full px-3.5 py-2.5 bg-emerald-50/40 border border-emerald-900/20 rounded-xl text-sm text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 transition-all cursor-pointer"
+                  >
+                    <option value="A">Grade A — Daily Fresh (Homes)</option>
+                    <option value="B">Grade B — Restaurant Bulk (35% off)</option>
+                    <option value="C">Grade C — Processing (60% off)</option>
+                  </select>
+                </div>
+
+                <!-- Price per kg -->
+                <div>
+                  <label for="cropPrice" class="block text-sm font-semibold text-emerald-950 mb-1.5" data-i18n="labelPrice">
+                    Price (₹ / kg)
+                  </label>
+                  <input
+                    id="cropPrice"
+                    type="number"
+                    min="1"
+                    max="2000"
+                    step="1"
+                    required
+                    oninput="updateFormHint()"
+                    placeholder="e.g. 26"
+                    class="w-full px-3.5 py-2.5 bg-emerald-50/40 border border-emerald-900/20 rounded-xl text-sm text-emerald-950 tabular-nums placeholder:text-emerald-900/40 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 transition-all"
+                  />
+                </div>
+
+                <!-- Stock kg -->
+                <div>
+                  <label for="cropStock" class="block text-sm font-semibold text-emerald-950 mb-1.5" data-i18n="labelStock">
+                    Available Stock (kg)
+                  </label>
+                  <input
+                    id="cropStock"
+                    type="number"
+                    min="1"
+                    max="50000"
+                    step="1"
+                    required
+                    placeholder="e.g. 150"
+                    class="w-full px-3.5 py-2.5 bg-emerald-50/40 border border-emerald-900/20 rounded-xl text-sm text-emerald-950 tabular-nums placeholder:text-emerald-900/40 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 transition-all"
+                  />
+                </div>
+              </div>
+
+              <!-- Dynamic Reference Price Preview -->
+              <p id="formPriceHint" class="mt-4 text-xs text-emerald-800/80 min-h-[1rem] tabular-nums"></p>
+
+              <!-- Form Feedback -->
+              <div id="farmerFormFeedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-medium"></div>
+
+              <!-- Submit Button -->
+              <button
+                id="farmerSubmitBtn"
+                type="submit"
+                class="mt-5 w-full inline-flex items-center justify-center gap-2 bg-emerald-900 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                <span aria-hidden="true">✅</span>
+                <span id="farmerSubmitLabel" data-i18n="btnPublishCrop">Publish Harvest to Marketplace</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Footer -->
+  <footer class="bg-emerald-950 border-t border-emerald-900 text-emerald-200/80 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div class="flex items-center gap-2 font-bold text-white">
+        <span aria-hidden="true">🌾</span>
+        <span>Full<span class="text-amber-400">Harvest</span></span>
+        <span aria-hidden="true" class="text-emerald-600">·</span>
+        <span class="font-normal text-emerald-200/80" data-i18n="footerTagline">Every Harvest Has Value</span>
+      </div>
+      <div class="flex items-center gap-5 text-xs sm:text-sm">
+        <a href="#marketplace" class="hover:text-amber-300 transition-colors" data-i18n="navMarketplace">Marketplace</a>
+        <a href="#farmer-portal" class="hover:text-amber-300 transition-colors" data-i18n="navFarmerPortalText">Farmer Portal</a>
+        <button type="button" onclick="openCartModal()" class="hover:text-amber-300 transition-colors cursor-pointer" data-i18n="navCart">Cart</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Modal -->
+  <div
+    id="cartModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cartModalTitle"
+  >
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-emerald-950/65 backdrop-blur-xs" onclick="closeCartModal()"></div>
+
+    <!-- Modal Panel -->
+    <div class="relative w-full max-w-lg max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-emerald-900/10 flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 bg-emerald-900 text-white">
+        <div class="flex items-center gap-2.5">
+          <span aria-hidden="true" class="text-xl leading-none">🛒</span>
+          <h2 id="cartModalTitle" class="text-lg font-bold" data-i18n="cartTitle">Your Harvest Cart</h2>
+        </div>
+        <button
+          type="button"
+          onclick="closeCartModal()"
+          class="w-9 h-9 inline-flex items-center justify-center rounded-lg hover:bg-emerald-800 text-emerald-100 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          aria-label="Close cart modal"
+        >
+          <span aria-hidden="true" class="text-lg leading-none">✖️</span>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="cartModalBody" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Modal Footer (Summary & Confirm Order) -->
+      <div id="cartModalFooter" class="hidden border-t border-emerald-900/10 bg-emerald-50/50 px-6 py-5 space-y-4">
+        <!-- Optional Buyer Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input
+            id="buyerNameInput"
+            type="text"
+            placeholder="Your Name (optional)"
+            data-i18n-placeholder="buyerNamePlaceholder"
+            class="w-full px-3 py-2 bg-white border border-emerald-900/20 rounded-lg text-sm text-emerald-950 placeholder:text-emerald-900/40 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+          />
+          <input
+            id="buyerPhoneInput"
+            type="tel"
+            placeholder="Phone (optional)"
+            data-i18n-placeholder="buyerPhonePlaceholder"
+            class="w-full px-3 py-2 bg-white border border-emerald-900/20 rounded-lg text-sm text-emerald-950 placeholder:text-emerald-900/40 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+          />
+        </div>
+
+        <!-- Totals & ₹ Savings Calculator -->
+        <div class="space-y-1.5 text-sm">
+          <div class="flex items-center justify-between text-emerald-900/70">
+            <span data-i18n="cartTotalWeight">Total Quantity</span>
+            <span id="cartTotalKg" class="font-semibold tabular-nums">0 kg</span>
+          </div>
+          <div class="flex items-center justify-between text-emerald-900/70">
+            <span data-i18n="cartMarketValue">Standard Market Value</span>
+            <span id="cartMarketTotal" class="font-medium line-through tabular-nums">₹0</span>
+          </div>
+          <div class="flex items-center justify-between text-amber-700 font-bold bg-amber-100/80 px-3 py-2 rounded-lg border border-amber-300/60">
+            <span data-i18n="cartSavings">🎉 Your Total Savings</span>
+            <span id="cartSavingsAmount" class="tabular-nums">₹0 (0%)</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 text-base sm:text-lg font-extrabold text-emerald-950">
+            <span data-i18n="cartPayable">Total Payable</span>
+            <span id="cartGrandTotal" class="tabular-nums">₹0</span>
+          </div>
+        </div>
+
+        <button
+          id="confirmOrderBtn"
+          type="button"
+          onclick="confirmOrder()"
+          class="w-full inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-emerald-950 font-extrabold text-sm sm:text-base py-3.5 px-5 rounded-xl shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800"
+        >
+          <span aria-hidden="true">✅</span>
+          <span id="confirmOrderLabel" data-i18n="btnConfirmOrder">Confirm Order</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toastContainer"
+    class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    // =========================================================================
+    // Firebase Configuration & Initialization
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyB7K_jv4g-5t2PNZRM0Uv9DOurfb8FSlDc",
+      authDomain: "fullharvest-mvj.firebaseapp.com",
+      projectId: "fullharvest-mvj",
+      storageBucket: "fullharvest-mvj.firebasestorage.app",
+      messagingSenderId: "1065771812647",
+      appId: "1:1065771812647:web:03c050dd79abf7003a4b02"
+    };
+
+    let db = null;
+    try {
+      if (typeof firebase !== 'undefined') {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+      }
+    } catch (err) {
+      console.warn('Firebase init note:', err);
+    }
+
+    // =========================================================================
+    // Pre-loaded Indian Crop Inventory (Tomatoes, Onions, Potatoes, Mangoes)
+    // =========================================================================
+    const PRELOADED_CROPS = [
+      {
+        id: 'seed-tomato-a',
+        name: 'Tomatoes (Desi Red)',
+        nameKn: 'ಟೊಮೆಟೊ (ದೇಸಿ ಕೆಂಪು)',
+        farmer: 'Ramesh Gowda',
+        village: 'Kolar, KA',
+        grade: 'A',
+        price: 42,
+        marketPrice: 42,
+        stock: 120,
+        emoji: '🍅',
+        isSeed: true
+      },
+      {
+        id: 'seed-tomato-b',
+        name: 'Tomatoes (Kitchen Cuts)',
+        nameKn: 'ಟೊಮೆಟೊ (ಅಡುಗೆ ಬಳಕೆ)',
+        farmer: 'Lakshmi Devi',
+        village: 'Chikkaballapur, KA',
+        grade: 'B',
+        price: 27,
+        marketPrice: 42,
+        stock: 280,
+        emoji: '🍅',
+        isSeed: true
+      },
+      {
+        id: 'seed-onion-a',
+        name: 'Onions (Nashik Red)',
+        nameKn: 'ಈರುಳ್ಳಿ (ನಾಸಿಕ್ ಕೆಂಪು)',
+        farmer: 'Suresh Patil',
+        village: 'Dharwad, KA',
+        grade: 'A',
+        price: 38,
+        marketPrice: 38,
+        stock: 200,
+        emoji: '🧅',
+        isSeed: true
+      },
+      {
+        id: 'seed-onion-b',
+        name: 'Onions (Bulk Cooking)',
+        nameKn: 'ಈರುಳ್ಳಿ (ಸಗಟು ಅಡುಗೆ)',
+        farmer: 'Manjunath Naik',
+        village: 'Gadag, KA',
+        grade: 'B',
+        price: 25,
+        marketPrice: 38,
+        stock: 350,
+        emoji: '🧅',
+        isSeed: true
+      },
+      {
+        id: 'seed-potato-c',
+        name: 'Potatoes (Farm Surplus)',
+        nameKn: 'ಆಲೂಗಡ್ಡೆ (ಹೆಚ್ಚುವರಿ ಫಸಲು)',
+        farmer: 'Basavaraj H.',
+        village: 'Hassan, KA',
+        grade: 'C',
+        price: 12,
+        marketPrice: 30,
+        stock: 500,
+        emoji: '🥔',
+        isSeed: true
+      },
+      {
+        id: 'seed-mango-c',
+        name: 'Mangoes (Badami Pulp)',
+        nameKn: 'ಮಾವಿನಹಣ್ಣು (ಬಾದಾಮಿ ಪಲ್ಪ್)',
+        farmer: 'Kavitha Rao',
+        village: 'Ramanagara, KA',
+        grade: 'C',
+        price: 48,
+        marketPrice: 120,
+        stock: 180,
+        emoji: '🥭',
+        isSeed: true
+      }
+    ];
+
+    // =========================================================================
+    // Bilingual Copy Dictionary (EN / Kannada)
+    // =========================================================================
+    const TRANSLATIONS = {
+      en: {
+        navFarmerPortal: 'Farmer Portal',
+        navFarmerPortalText: 'Farmer Portal',
+        navMarketplace: 'Marketplace',
+        navCart: 'Cart',
+        heroKicker: 'Direct from Karnataka Farms · Zero Middlemen',
+        heroTitle: 'Every Harvest Has Value',
+        heroSubtitle: 'Rescue farm-fresh produce across every grade. Buy Grade A for homes, save 35% on Grade B for restaurants, and 60% on Grade C for processing—while farmers earn fair value on 100% of their crop.',
+        heroShopBtn: 'Browse Crops',
+        heroSellBtn: 'List Your Harvest',
+        tierAPriceTag: 'Standard Price',
+        tierATitle: 'Grade A · Daily Fresh',
+        tierADesc: 'Handpicked, uniform, market-ready harvest crafted for everyday family kitchens and fresh tables.',
+        tierABuyer: 'For Homes & Families',
+        tierBPriceTag: '35% Off MRP',
+        tierBTitle: 'Grade B · Restaurant Bulk',
+        tierBDesc: 'Identical taste and nutrition with minor size or shape quirks. Ideal for hotels, caterers, and PGs.',
+        tierBBuyer: 'For Kitchens & Bulk Buyers',
+        tierCPriceTag: '60% Off MRP',
+        tierCTitle: 'Grade C · Processing',
+        tierCDesc: 'Ripe, surplus, and cosmetically imperfect produce priced for purees, juices, pickles, and chutneys.',
+        tierCBuyer: 'For Food Makers & Processors',
+        marketTitle: 'Live Harvest Marketplace',
+        marketSubtitle: 'Fresh stock synced directly from farmers across Karnataka. Prices shown in ₹ per kg.',
+        filterAll: 'All Grades',
+        filterA: 'Grade A',
+        filterB: 'Grade B · -35%',
+        filterC: 'Grade C · -60%',
+        searchPlaceholder: 'Search crop, farmer, or village...',
+        emptyTitle: 'No matching harvests found',
+        emptyDesc: 'Try clearing your search or switching grade tabs to browse all available crops.',
+        emptyReset: 'Show All Crops',
+        gradeALabel: 'Grade A · Daily Fresh',
+        gradeBLabel: 'Grade B · Bulk 35% Off',
+        gradeCLabel: 'Grade C · Processing 60% Off',
+        stockLabel: 'In stock',
+        addToCart: 'Add to Cart',
+        addedMore: 'Add +1 kg',
+        portalKicker: 'For Growers & FPOs',
+        portalTitle: 'Farmer Portal',
+        portalSubtitle: 'List your daily harvest in seconds—whether Grade A, B, or C. Your listing goes live immediately on the marketplace for families, restaurants, and food processors.',
+        portalBenefit1Title: 'Zero Commission on Grade B & C',
+        portalBenefit1Desc: 'Turn surplus and slightly bruised crops into guaranteed income instead of farm waste.',
+        portalBenefit2Title: 'Instant Live Listing',
+        portalBenefit2Desc: 'Submitted crops sync directly to our buyer board with live kg stock tracking.',
+        portalBenefit3Title: 'Direct Farm Pickup',
+        portalBenefit3Desc: 'Bulk buyers coordinate village-level collection with transparent weighing.',
+        formTitle: 'Post a New Harvest',
+        formSubtitle: 'All fields are saved directly to FullHarvest Firestore.',
+        labelFarmerName: 'Farmer Name',
+        labelVillage: 'Village / Taluk',
+        labelCropName: 'Crop Name',
+        labelGrade: 'Harvest Grade',
+        labelPrice: 'Price (₹ / kg)',
+        labelStock: 'Available Stock (kg)',
+        btnPublishCrop: 'Publish Harvest to Marketplace',
+        btnPublishing: 'Saving to Firestore...',
+        footerTagline: 'Every Harvest Has Value',
+        cartTitle: 'Your Harvest Cart',
+        cartEmptyTitle: 'Your cart is empty',
+        cartEmptyDesc: 'Add fresh Grade A, B, or C harvests from the marketplace to calculate your savings.',
+        cartBrowseBtn: 'Browse Crops',
+        buyerNamePlaceholder: 'Your Name (optional)',
+        buyerPhonePlaceholder: 'Phone (optional)',
+        cartTotalWeight: 'Total Quantity',
+        cartMarketValue: 'Standard Market Value',
+        cartSavings: '🎉 Your Total Savings',
+        cartPayable: 'Total Payable',
+        btnConfirmOrder: 'Confirm Order',
+        btnConfirming: 'Placing Order...',
+        orderConfirmedTitle: 'Order Confirmed!',
+        orderConfirmedSubtitle: 'Thank you for supporting farmers and reducing food waste.',
+        orderIdLabel: 'Order ID',
+        orderSavedNote: 'Saved to FullHarvest orders',
+        orderDoneBtn: 'Continue Shopping',
+        toggleLabel: 'ಕನ್ನಡ',
+        countSingle: 'harvest available',
+        countPlural: 'harvests available',
+        outOfStock: 'Out of Stock',
+        inCartLabel: 'in cart'
+      },
+      kn: {
+        navFarmerPortal: 'ರೈತ ಪೋರ್ಟಲ್',
+        navFarmerPortalText: 'ರೈತ ಪೋರ್ಟಲ್',
+        navMarketplace: 'ಮಾರುಕಟ್ಟೆ',
+        navCart: 'ಬುಟ್ಟಿ',
+        heroKicker: 'ಕರ್ನಾಟಕದ ರೈತರಿಂದ ನೇರವಾಗಿ · ಮಧ್ಯವರ್ತಿಗಳಿಲ್ಲ',
+        heroTitle: 'ಪ್ರತಿ ಫಸಲಿಗೂ ಬೆಲೆ ಇದೆ',
+        heroSubtitle: 'ಪ್ರತಿ ದರ್ಜೆಯ ತಾಜಾ ಫಸಲನ್ನು ರಕ್ಷಿಸಿ. ಮನೆಗೆ ಗ್ರೇಡ್ A, ಹೋಟೆಲ್‌ಗಳಿಗೆ 35% ರಿಯಾಯಿತಿಯ ಗ್ರೇಡ್ B, ಮತ್ತು ಸಂಸ್ಕರಣೆಗೆ 60% ರಿಯಾಯಿತಿಯ ಗ್ರೇಡ್ C ಖರೀದಿಸಿ.',
+        heroShopBtn: 'ಬೆಳೆಗಳನ್ನು ನೋಡಿ',
+        heroSellBtn: 'ನಿಮ್ಮ ಫಸಲು ಸೇರಿಸಿ',
+        tierAPriceTag: 'ಸಾಮಾನ್ಯ ಬೆಲೆ',
+        tierATitle: 'ಗ್ರೇಡ್ A · ದಿನನಿತ್ಯ ತಾಜಾ',
+        tierADesc: 'ಕುಟುಂಬದ ಅಡುಗೆಮನೆಗಳಿಗೆ ಸೂಕ್ತವಾದ ಆಯ್ದ, ತಾಜಾ ಮತ್ತು ಸಮನಾದ ಗಾತ್ರದ ಫಸಲು.',
+        tierABuyer: 'ಮನೆಗಳು ಮತ್ತು ಕುಟುಂಬಗಳಿಗೆ',
+        tierBPriceTag: '35% ರಿಯಾಯಿತಿ',
+        tierBTitle: 'ಗ್ರೇಡ್ B · ಹೋಟೆಲ್ ಸಗಟು',
+        tierBDesc: 'ಅದೇ ರುಚಿ ಮತ್ತು ಪೋಷಕಾಂಶ, ಸಣ್ಣ ಗಾತ್ರದ ವ್ಯತ್ಯಾಸ ಮಾತ್ರ. ಹೋಟೆಲ್ ಮತ್ತು ಕ್ಯಾಟರಿಂಗ್‌ಗೆ ಉತ್ತಮ.',
+        tierBBuyer: 'ಹೋಟೆಲ್ ಮತ್ತು ಸಗಟು ಖರೀದಿದಾರರಿಗೆ',
+        tierCPriceTag: '60% ರಿಯಾಯಿತಿ',
+        tierCTitle: 'ಗ್ರೇಡ್ C · ಸಂಸ್ಕರಣೆಗೆ',
+        tierCDesc: 'ರಸ, ಚಟ್ನಿ, ಉಪ್ಪಿನಕಾಯಿ ಮತ್ತು ಪ್ಯೂರಿ ತಯಾರಿಕೆಗೆ ಸೂಕ್ತವಾದ ಹೆಚ್ಚುವರಿ ಫಸಲು.',
+        tierCBuyer: 'ಆಹಾರ ತಯಾರಕರು ಮತ್ತು ಸಂಸ್ಕರಣಾ ಘಟಕಗಳಿಗೆ',
+        marketTitle: 'ನೇರ ಫಸಲು ಮಾರುಕಟ್ಟೆ',
+        marketSubtitle: 'ಕರ್ನಾಟಕದ ರೈತರಿಂದ ನೇರವಾಗಿ ಸಿಗುವ ತಾಜಾ ದಾಸ್ತಾನು. ಬೆಲೆಗಳು ₹/ಕೆಜಿಯಲ್ಲಿ.',
+        filterAll: 'ಎಲ್ಲಾ ಗ್ರೇಡ್‌ಗಳು',
+        filterA: 'ಗ್ರೇಡ್ A',
+        filterB: 'ಗ್ರೇಡ್ B · -35%',
+        filterC: 'ಗ್ರೇಡ್ C · -60%',
+        searchPlaceholder: 'ಬೆಳೆ, ರೈತ ಅಥವಾ ಗ್ರಾಮ ಹುಡುಕಿ...',
+        emptyTitle: 'ಯಾವುದೇ ಫಸಲು ಕಂಡುಬಂದಿಲ್ಲ',
+        emptyDesc: 'ಹುಡುಕಾಟವನ್ನು ತೆರವುಗೊಳಿಸಿ ಅಥವಾ ಬೇರೆ ಗ್ರೇಡ್ ಆಯ್ಕೆ ಮಾಡಿ.',
+        emptyReset: 'ಎಲ್ಲಾ ಬೆಳೆಗಳನ್ನು ತೋರಿಸಿ',
+        gradeALabel: 'ಗ್ರೇಡ್ A · ತಾಜಾ',
+        gradeBLabel: 'ಗ್ರೇಡ್ B · 35% ರಿಯಾಯಿತಿ',
+        gradeCLabel: 'ಗ್ರೇಡ್ C · 60% ರಿಯಾಯಿತಿ',
+        stockLabel: 'ಲಭ್ಯವಿದೆ',
+        addToCart: 'ಬುಟ್ಟಿಗೆ ಸೇರಿಸಿ',
+        addedMore: '+1 ಕೆಜಿ ಸೇರಿಸಿ',
+        portalKicker: 'ರೈತರು ಮತ್ತು FPO ಗಳಿಗಾಗಿ',
+        portalTitle: 'ರೈತ ಪೋರ್ಟಲ್',
+        portalSubtitle: 'ನಿಮ್ಮ ಗ್ರೇಡ್ A, B ಅಥವಾ C ಫಸಲನ್ನು ಕ್ಷಣಗಳಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿ. ಖರೀದಿದಾರರಿಗೆ ತಕ್ಷಣವೇ ಕಾಣಿಸುತ್ತದೆ.',
+        portalBenefit1Title: 'ಗ್ರೇಡ್ B ಮತ್ತು C ಗೆ ಶೂನ್ಯ ಕಮಿಷನ್',
+        portalBenefit1Desc: 'ಹೆಚ್ಚುವರಿ ಬೆಳೆ ವ್ಯರ್ಥವಾಗುವ ಬದಲು ಖಚಿತ ಆದಾಯ ಪಡೆಯಿರಿ.',
+        portalBenefit2Title: 'ತಕ್ಷಣದ ನೇರ ಪಟ್ಟಿ',
+        portalBenefit2Desc: 'ನಿಮ್ಮ ಬೆಳೆಗಳು ತಕ್ಷಣವೇ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಲೈವ್ ಆಗುತ್ತವೆ.',
+        portalBenefit3Title: 'ನೇರ ಗ್ರಾಮದಿಂದ ಸಂಗ್ರಹಣೆ',
+        portalBenefit3Desc: 'ಪಾರದರ್ಶಕ ತೂಕದೊಂದಿಗೆ ನೇರ ಫಾರ್ಮ್ ಪಿಕಪ್ ಸೌಲಭ್ಯ.',
+        formTitle: 'ಹೊಸ ಫಸಲನ್ನು ಪಟ್ಟಿ ಮಾಡಿ',
+        formSubtitle: 'ಎಲ್ಲಾ ವಿವರಗಳು ನೇರವಾಗಿ FullHarvest Firestore ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.',
+        labelFarmerName: 'ರೈತರ ಹೆಸರು',
+        labelVillage: 'ಗ್ರಾಮ / ತಾಲೂಕು',
+        labelCropName: 'ಬೆಳೆಯ ಹೆಸರು',
+        labelGrade: 'ಫಸಲು ಗ್ರೇಡ್',
+        labelPrice: 'ಬೆಲೆ (₹ / ಕೆಜಿ)',
+        labelStock: 'ಲಭ್ಯವಿರುವ ದಾಸ್ತಾನು (ಕೆಜಿ)',
+        btnPublishCrop: 'ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಪ್ರಕಟಿಸಿ',
+        btnPublishing: 'ಉಳಿಸಲಾಗುತ್ತಿದೆ...',
+        footerTagline: 'ಪ್ರತಿ ಫಸಲಿಗೂ ಬೆಲೆ ಇದೆ',
+        cartTitle: 'ನಿಮ್ಮ ಫಸಲು ಬುಟ್ಟಿ',
+        cartEmptyTitle: 'ನಿಮ್ಮ ಬುಟ್ಟಿ ಖಾಲಿಯಾಗಿದೆ',
+        cartEmptyDesc: 'ನಿಮ್ಮ ಉಳಿತಾಯವನ್ನು ಲೆಕ್ಕ ಹಾಕಲು ಮಾರುಕಟ್ಟೆಯಿಂದ ಫಸಲುಗಳನ್ನು ಸೇರಿಸಿ.',
+        cartBrowseBtn: 'ಬೆಳೆಗಳನ್ನು ನೋಡಿ',
+        buyerNamePlaceholder: 'ನಿಮ್ಮ ಹೆಸರು (ಐಚ್ಛಿಕ)',
+        buyerPhonePlaceholder: 'ಫೋನ್ (ಐಚ್ಛಿಕ)',
+        cartTotalWeight: 'ಒಟ್ಟು ಪ್ರಮಾಣ',
+        cartMarketValue: 'ಸಾಮಾನ್ಯ ಮಾರುಕಟ್ಟೆ ಬೆಲೆ',
+        cartSavings: '🎉 ನಿಮ್ಮ ಒಟ್ಟು ಉಳಿತಾಯ',
+        cartPayable: 'ಪಾವತಿಸಬೇಕಾದ ಒಟ್ಟು ಮೊತ್ತ',
+        btnConfirmOrder: 'ಆರ್ಡರ್ ದೃಢೀಕರಿಸಿ',
+        btnConfirming: 'ಆರ್ಡರ್ ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...',
+        orderConfirmedTitle: 'ಆರ್ಡರ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ!',
+        orderConfirmedSubtitle: 'ರೈತರನ್ನು ಬೆಂಬಲಿಸಿದಕ್ಕಾಗಿ ಮತ್ತು ಆಹಾರ ವ್ಯರ್ಥ ತಪ್ಪಿಸಿದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು.',
+        orderIdLabel: 'ಆರ್ಡರ್ ಸಂಖ್ಯೆ',
+        orderSavedNote: 'FullHarvest ಆರ್ಡರ್‌ಗಳಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ',
+        orderDoneBtn: 'ಖರೀದಿ ಮುಂದುವರಿಸಿ',
+        toggleLabel: 'EN',
+        countSingle: 'ಫಸಲು ಲಭ್ಯವಿದೆ',
+        countPlural: 'ಫಸಲುಗಳು ಲಭ್ಯವಿವೆ',
+        outOfStock: 'ದಾಸ್ತಾನು ಮುಗಿದಿದೆ',
+        inCartLabel: 'ಬುಟ್ಟಿಯಲ್ಲಿದೆ'
+      }
+    };
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let currentLang = 'en';
+    let activeGrade = 'ALL';
+    let searchQuery = '';
+    let firestoreCrops = [];
+    let allCrops = [...PRELOADED_CROPS];
+    let cart = {}; // { cropId: quantityKg }
+    let lastConfirmedOrder = null;
+
+    // =========================================================================
+    // Utility Helpers
+    // =========================================================================
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getEmojiForCrop(name) {
+      const lower = (name || '').toLowerCase();
+      if (lower.includes('tomato') || lower.includes('ಟೊಮೆಟೊ')) return '🍅';
+      if (lower.includes('onion') || lower.includes('ಈರುಳ್ಳಿ')) return '🧅';
+      if (lower.includes('potato') || lower.includes('ಆಲೂಗಡ್ಡೆ')) return '🥔';
+      if (lower.includes('mango') || lower.includes('ಮಾವಿನ')) return '🥭';
+      if (lower.includes('carrot') || lower.includes('ಕ್ಯಾರೆಟ್')) return '🥕';
+      if (lower.includes('banana') || lower.includes('ಬಾಳೆ')) return '🍌';
+      if (lower.includes('brinjal') || lower.includes('eggplant') || lower.includes('ಬದನೆ')) return '🍆';
+      if (lower.includes('chilli') || lower.includes('chili') || lower.includes('pepper') || lower.includes('ಮೆಣಸು')) return '🌶️';
+      if (lower.includes('corn') || lower.includes('maize') || lower.includes('ಜೋಳ')) return '🌽';
+      if (lower.includes('coconut') || lower.includes('ತೆಂಗಿನ')) return '🥥';
+      if (lower.includes('cabbage') || lower.includes('greens') || lower.includes('spinach') || lower.includes('leaf')) return '🥬';
+      if (lower.includes('apple') || lower.includes('ಸೇಬು')) return '🍎';
+      if (lower.includes('orange') || lower.includes('citrus') || lower.includes('ಕಿತ್ತಳೆ')) return '🍊';
+      if (lower.includes('grape') || lower.includes('ದ್ರಾಕ್ಷಿ')) return '🍇';
+      if (lower.includes('cucumber') || lower.includes('ಸೌತೆ')) return '🥒';
+      if (lower.includes('garlic') || lower.includes('ಬೆಳ್ಳುಳ್ಳಿ')) return '🧄';
+      if (lower.includes('lemon') || lower.includes('lime') || lower.includes('ನಿಂಬೆ')) return '🍋';
+      return '🌾';
+    }
+
+    function computeMarketPrice(price, grade, explicitMarketPrice) {
+      const numericPrice = Math.max(1, Number(price) || 1);
+      if (explicitMarketPrice && Number(explicitMarketPrice) >= numericPrice) {
+        return Math.round(Number(explicitMarketPrice));
+      }
+      if (grade === 'B') return Math.round(numericPrice / 0.65);
+      if (grade === 'C') return Math.round(numericPrice / 0.40);
+      return Math.round(numericPrice);
+    }
+
+    function getDiscountPercent(price, marketPrice) {
+      if (!marketPrice || marketPrice <= price) return 0;
+      return Math.round(((marketPrice - price) / marketPrice) * 100);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colorClasses =
+        type === 'error'
+          ? 'bg-red-900 text-white border-red-700'
+          : type === 'warning'
+            ? 'bg-amber-500 text-emerald-950 border-amber-600'
+            : 'bg-emerald-900 text-white border-emerald-700';
+      toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold transition-all duration-200 ${colorClasses}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // Language Toggle (English / Kannada)
+    // =========================================================================
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'kn' : 'en';
+      document.documentElement.lang = currentLang;
+      applyTranslations();
+      renderCrops();
+      updateCartBadge();
+      if (!document.getElementById('cartModal').classList.contains('hidden')) {
+        renderCartModal();
+      }
+    }
+
+    function applyTranslations() {
+      const t = TRANSLATIONS[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) {
+          el.textContent = t[key];
+        }
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (t[key]) {
+          el.setAttribute('placeholder', t[key]);
+        }
+      });
+      const langLabel = document.getElementById('langToggleLabel');
+      if (langLabel) langLabel.textContent = t.toggleLabel;
+      updateFormHint();
+    }
+
+    // =========================================================================
+    // Real-time Firestore Sync ("crops" collection)
+    // =========================================================================
+    function mergeCrops() {
+      const byId = new Map();
+      // Keep firestore docs first (most recent additions appear at top)
+      firestoreCrops.forEach((docCrop) => {
+        byId.set(docCrop.id, docCrop);
+      });
+      // Include preloaded crops so the storefront always shows rich Indian produce
+      PRELOADED_CROPS.forEach((seed) => {
+        if (!byId.has(seed.id)) {
+          byId.set(seed.id, seed);
+        }
+      });
+      allCrops = Array.from(byId.values());
+    }
+
+    function subscribeToFirestoreCrops() {
+      if (!db) return;
+      try {
+        db.collection('crops')
+          .orderBy('createdAt', 'desc')
+          .onSnapshot(
+            (snapshot) => {
+              const incoming = [];
+              snapshot.forEach((doc) => {
+                const d = doc.data() || {};
+                const grade = ['A', 'B', 'C'].includes(String(d.grade || '').toUpperCase())
+                  ? String(d.grade).toUpperCase()
+                  : 'A';
+                const price = Math.max(1, Number(d.price) || 1);
+                const marketPrice = computeMarketPrice(price, grade, d.marketPrice);
+                incoming.push({
+                  id: doc.id,
+                  name: d.name || d.cropName || 'Fresh Crop',
+                  nameKn: d.nameKn || d.name || d.cropName || 'ತಾಜಾ ಬೆಳೆ',
+                  farmer: d.farmer || d.farmerName || 'Local Farmer',
+                  village: d.village || 'Karnataka',
+                  grade,
+                  price,
+                  marketPrice,
+                  stock: Math.max(0, Number(d.stock) || 0),
+                  emoji: d.emoji || getEmojiForCrop(d.name || d.cropName || ''),
+                  isSeed: false
+                });
+              });
+              firestoreCrops = incoming;
+              mergeCrops();
+              renderCrops();
+              if (!document.getElementById('cartModal').classList.contains('hidden') && !lastConfirmedOrder) {
+                renderCartModal();
+              }
+            },
+            (error) => {
+              console.warn('Firestore crops listener fallback:', error);
+              // Fallback without orderBy in case composite index/field missing
+              db.collection('crops').onSnapshot(
+                (snap) => {
+                  const incoming = [];
+                  snap.forEach((doc) => {
+                    const d = doc.data() || {};
+                    const grade = ['A', 'B', 'C'].includes(String(d.grade || '').toUpperCase())
+                      ? String(d.grade).toUpperCase()
+                      : 'A';
+                    const price = Math.max(1, Number(d.price) || 1);
+                    incoming.push({
+                      id: doc.id,
+                      name: d.name || d.cropName || 'Fresh Crop',
+                      nameKn: d.nameKn || d.name || d.cropName || 'ತಾಜಾ ಬೆಳೆ',
+                      farmer: d.farmer || d.farmerName || 'Local Farmer',
+                      village: d.village || 'Karnataka',
+                      grade,
+                      price,
+                      marketPrice: computeMarketPrice(price, grade, d.marketPrice),
+                      stock: Math.max(0, Number(d.stock) || 0),
+                      emoji: d.emoji || getEmojiForCrop(d.name || d.cropName || ''),
+                      isSeed: false
+                    });
+                  });
+                  firestoreCrops = incoming;
+                  mergeCrops();
+                  renderCrops();
+                },
+                (err) => {
+                  console.warn('Firestore read unavailable, using preloaded inventory:', err);
+                }
+              );
+            }
+          );
+      } catch (err) {
+        console.warn('Could not attach Firestore listener:', err);
+      }
+    }
+
+    // =========================================================================
+    // Filtering, Search & Crop Rendering
+    // =========================================================================
+    function setGradeFilter(grade) {
+      activeGrade = grade;
+      document.querySelectorAll('.grade-tab').forEach((btn) => {
+        const isActive = btn.getAttribute('data-grade') === grade;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive) {
+          btn.className = 'grade-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer bg-emerald-900 text-white shadow-sm';
+        } else {
+          btn.className = 'grade-tab px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer text-emerald-900/80 hover:text-emerald-950 hover:bg-white/60';
+        }
+      });
+      renderCrops();
+    }
+
+    function selectGradeFromHero(grade) {
+      setGradeFilter(grade);
+      const section = document.getElementById('marketplace');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function handleSearch() {
+      const input = document.getElementById('searchInput');
+      searchQuery = (input ? input.value : '').trim().toLowerCase();
+      renderCrops();
+    }
+
+    function resetFilters() {
+      searchQuery = '';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      setGradeFilter('ALL');
+    }
+
+    function renderCrops() {
+      const grid = document.getElementById('cropsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const summary = document.getElementById('cropCountSummary');
+      const t = TRANSLATIONS[currentLang];
+
+      const filtered = allCrops.filter((crop) => {
+        const matchesGrade = activeGrade === 'ALL' || crop.grade === activeGrade;
+        const haystack = `${crop.name} ${crop.nameKn || ''} ${crop.farmer} ${crop.village} grade ${crop.grade}`.toLowerCase();
+        const matchesSearch = !searchQuery || haystack.includes(searchQuery);
+        return matchesGrade && matchesSearch;
+      });
+
+      if (summary) {
+        summary.textContent = `${filtered.length} ${filtered.length === 1 ? t.countSingle : t.countPlural}`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered
+        .map((crop) => {
+          const displayName = currentLang === 'kn' && crop.nameKn ? crop.nameKn : crop.name;
+          const discount = getDiscountPercent(crop.price, crop.marketPrice);
+          const qtyInCart = cart[crop.id] || 0;
+          const isOutOfStock = crop.stock <= 0;
+
+          const gradeMeta =
+            crop.grade === 'A'
+              ? { label: t.gradeALabel, textColor: 'text-emerald-800', bgTint: 'bg-emerald-50/70' }
+              : crop.grade === 'B'
+                ? { label: t.gradeBLabel, textColor: 'text-amber-800', bgTint: 'bg-amber-50/80' }
+                : { label: t.gradeCLabel, textColor: 'text-orange-900', bgTint: 'bg-orange-50/80' };
+
+          return `
+            <article class="group bg-white rounded-2xl border border-emerald-900/10 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col">
+              <!-- Emoji Produce Header -->
+              <div class="${gradeMeta.bgTint} px-6 pt-7 pb-5 flex items-center justify-between border-b border-emerald-900/[0.06]">
+                <span class="text-5xl sm:text-6xl leading-none select-none transition-transform duration-200 group-hover:scale-105" aria-hidden="true">${escapeHtml(crop.emoji)}</span>
+                <div class="text-right">
+                  <div class="text-xs font-bold ${gradeMeta.textColor}">${escapeHtml(gradeMeta.label)}</div>
+                  ${
+                    discount > 0
+                      ? `<div class="mt-1 text-xs font-extrabold text-amber-700 tabular-nums">Save ${discount}%</div>`
+                      : `<div class="mt-1 text-xs font-medium text-emerald-900/60">${currentLang === 'kn' ? 'ತಾಜಾ ಆಯ್ಕೆ' : 'Top Quality'}</div>`
+                  }
+                </div>
+              </div>
+
+              <!-- Card Body -->
+              <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                <div>
+                  <h3 class="text-lg font-bold text-emerald-950 leading-snug">${escapeHtml(displayName)}</h3>
+                  <p class="mt-1.5 text-xs sm:text-sm text-emerald-900/70 flex items-center gap-1.5 flex-wrap">
+                    <span aria-hidden="true">👨‍🌾</span>
+                    <span class="font-medium text-emerald-900/85">${escapeHtml(crop.farmer)}</span>
+                    <span aria-hidden="true" class="text-emerald-900/35">·</span>
+                    <span aria-hidden="true">📍</span>
+                    <span>${escapeHtml(crop.village)}</span>
+                  </p>
+                </div>
+
+                <!-- Pricing & Action -->
+                <div class="pt-4 border-t border-emerald-900/10 flex items-end justify-between gap-3">
+                  <div>
+                    <div class="flex items-baseline gap-2">
+                      <span class="text-2xl font-extrabold text-emerald-950 tabular-nums">₹${escapeHtml(crop.price)}<span class="text-xs font-semibold text-emerald-900/60">/kg</span></span>
+                      ${
+                        discount > 0
+                          ? `<span class="text-sm text-emerald-900/45 line-through tabular-nums">₹${escapeHtml(crop.marketPrice)}</span>`
+                          : ''
+                      }
+                    </div>
+                    <p class="mt-0.5 text-xs text-emerald-900/60 tabular-nums">
+                      <span aria-hidden="true">⚖️</span> ${escapeHtml(crop.stock)} kg ${escapeHtml(t.stockLabel)}${qtyInCart > 0 ? ` · <strong class="text-emerald-800">${qtyInCart} kg ${escapeHtml(t.inCartLabel)}</strong>` : ''}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    ${isOutOfStock ? 'disabled' : `onclick="addToCart('${escapeHtml(crop.id)}')"`}
+                    class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                      isOutOfStock
+                        ? 'bg-emerald-900/10 text-emerald-900/40 cursor-not-allowed'
+                        : qtyInCart > 0
+                          ? 'bg-amber-400 hover:bg-amber-300 text-emerald-950 shadow-xs'
+                          : 'bg-emerald-900 hover:bg-emerald-800 text-white shadow-xs'
+                    }"
+                  >
+                    ${isOutOfStock ? escapeHtml(t.outOfStock) : qtyInCart > 0 ? escapeHtml(t.addedMore) : escapeHtml(t.addToCart)}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // Farmer Portal Form -> Save to Firestore "crops" Collection
+    // =========================================================================
+    function updateFormHint() {
+      const hint = document.getElementById('formPriceHint');
+      const gradeEl = document.getElementById('cropGrade');
+      const priceEl = document.getElementById('cropPrice');
+      if (!hint || !gradeEl || !priceEl) return;
+
+      const price = Number(priceEl.value);
+      const grade = gradeEl.value;
+      if (!price || price <= 0) {
+        hint.textContent = '';
+        return;
+      }
+
+      const refPrice = computeMarketPrice(price, grade, null);
+      const saving = refPrice - price;
+      const pct = getDiscountPercent(price, refPrice);
+      if (grade === 'A') {
+        hint.textContent = `Listed as Grade A Daily Fresh at ₹${price}/kg.`;
+      } else {
+        hint.textContent = `Buyers save ~₹${saving}/kg (${pct}% off ~₹${refPrice}/kg Grade A reference price).`;
+      }
+    }
+
+    async function handleFarmerSubmit(event) {
+      event.preventDefault();
+      const farmerName = document.getElementById('farmerName').value.trim();
+      const village = document.getElementById('farmerVillage').value.trim();
+      const cropName = document.getElementById('cropName').value.trim();
+      const grade = document.getElementById('cropGrade').value;
+      const price = Math.round(Number(document.getElementById('cropPrice').value));
+      const stock = Math.round(Number(document.getElementById('cropStock').value));
+
+      if (!farmerName || !village || !cropName || price <= 0 || stock <= 0) {
+        showToast('Please fill all fields with valid values.', 'error');
+        return;
+      }
+
+      const submitBtn = document.getElementById('farmerSubmitBtn');
+      const submitLabel = document.getElementById('farmerSubmitLabel');
+      const feedback = document.getElementById('farmerFormFeedback');
+      const t = TRANSLATIONS[currentLang];
+
+      submitBtn.disabled = true;
+      submitLabel.textContent = t.btnPublishing;
+      feedback.classList.add('hidden');
+
+      const marketPrice = computeMarketPrice(price, grade, null);
+      const emoji = getEmojiForCrop(cropName);
+      const payload = {
+        farmer: farmerName,
+        village,
+        name: cropName,
+        nameKn: cropName,
+        grade,
+        price,
+        marketPrice,
+        stock,
+        emoji,
+        createdAt: db && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
+      };
+
+      try {
+        if (!db) throw new Error('Firestore not initialized');
+        const docRef = await db.collection('crops').add(payload);
+
+        // Immediately reflect locally even before next snapshot tick
+        if (!firestoreCrops.some((c) => c.id === docRef.id)) {
+          firestoreCrops.unshift({
+            id: docRef.id,
+            ...payload,
+            isSeed: false
+          });
+          mergeCrops();
+          renderCrops();
+        }
+
+        feedback.className = 'mt-4 p-3.5 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200';
+        feedback.textContent = `✅ Published "${cropName}" (Grade ${grade}, ₹${price}/kg · ${stock} kg) to Firestore!`;
+        feedback.classList.remove('hidden');
+        document.getElementById('farmerForm').reset();
+        updateFormHint();
+        showToast(`${emoji} ${cropName} added to marketplace!`);
+      } catch (err) {
+        console.warn('Firestore crop save error:', err);
+        const localId = 'local-' + Date.now();
+        firestoreCrops.unshift({
+          id: localId,
+          ...payload,
+          isSeed: false
+        });
+        mergeCrops();
+        renderCrops();
+        feedback.className = 'mt-4 p-3.5 rounded-xl text-sm font-semibold bg-amber-50 text-amber-950 border border-amber-300';
+        feedback.textContent = `⚠️ Listed "${cropName}" locally for this session (Firestore write blocked or offline: ${err.message || 'check Firestore rules'}).`;
+        feedback.classList.remove('hidden');
+        document.getElementById('farmerForm').reset();
+        updateFormHint();
+        showToast('Saved locally (Firestore write unavailable).', 'warning');
+      } finally {
+        submitBtn.disabled = false;
+        submitLabel.textContent = t.btnPublishCrop;
+      }
+    }
+
+    // =========================================================================
+    // Cart Management & Modal
+    // =========================================================================
+    function findCropById(cropId) {
+      return allCrops.find((c) => c.id === cropId);
+    }
+
+    function addToCart(cropId) {
+      const crop = findCropById(cropId);
+      if (!crop || crop.stock <= 0) return;
+
+      const currentQty = cart[cropId] || 0;
+      if (currentQty >= crop.stock) {
+        showToast(`Maximum available stock (${crop.stock} kg) reached.`, 'warning');
+        return;
+      }
+
+      cart[cropId] = currentQty + 1;
+      lastConfirmedOrder = null;
+      updateCartBadge();
+      renderCrops();
+      showToast(`${crop.emoji} Added 1 kg ${crop.name} to cart`);
+    }
+
+    function changeCartQty(cropId, delta) {
+      const crop = findCropById(cropId);
+      if (!crop) return;
+
+      const currentQty = cart[cropId] || 0;
+      const nextQty = currentQty + delta;
+
+      if (nextQty <= 0) {
+        delete cart[cropId];
+      } else if (nextQty > crop.stock) {
+        showToast(`Only ${crop.stock} kg available in stock.`, 'warning');
+        return;
+      } else {
+        cart[cropId] = nextQty;
+      }
+
+      updateCartBadge();
+      renderCrops();
+      renderCartModal();
+    }
+
+    function removeFromCart(cropId) {
+      delete cart[cropId];
+      updateCartBadge();
+      renderCrops();
+      renderCartModal();
+    }
+
+    function getCartSummary() {
+      const items = [];
+      let totalKg = 0;
+      let grandTotal = 0;
+      let marketTotal = 0;
+
+      Object.keys(cart).forEach((cropId) => {
+        const qty = cart[cropId];
+        const crop = findCropById(cropId);
+        if (!crop || qty <= 0) return;
+        const lineTotal = crop.price * qty;
+        const lineMarket = crop.marketPrice * qty;
+        totalKg += qty;
+        grandTotal += lineTotal;
+        marketTotal += lineMarket;
+        items.push({
+          cropId: crop.id,
+          name: crop.name,
+          nameKn: crop.nameKn || crop.name,
+          emoji: crop.emoji,
+          grade: crop.grade,
+          farmer: crop.farmer,
+          village: crop.village,
+          pricePerKg: crop.price,
+          marketPricePerKg: crop.marketPrice,
+          qtyKg: qty,
+          lineTotal,
+          lineSavings: Math.max(0, lineMarket - lineTotal),
+          stock: crop.stock
+        });
+      });
+
+      const savings = Math.max(0, marketTotal - grandTotal);
+      const savingsPct = marketTotal > 0 ? Math.round((savings / marketTotal) * 100) : 0;
+
+      return { items, totalKg, grandTotal, marketTotal, savings, savingsPct };
+    }
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cartBadge');
+      if (!badge) return;
+      const summary = getCartSummary();
+      badge.textContent = `${summary.totalKg}`;
+    }
+
+    function openCartModal() {
+      const modal = document.getElementById('cartModal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderCartModal();
+    }
+
+    function closeCartModal() {
+      const modal = document.getElementById('cartModal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      if (lastConfirmedOrder) {
+        lastConfirmedOrder = null;
+      }
+    }
+
+    function renderCartModal() {
+      const body = document.getElementById('cartModalBody');
+      const footer = document.getElementById('cartModalFooter');
+      const t = TRANSLATIONS[currentLang];
+
+      // Post-order confirmation view
+      if (lastConfirmedOrder) {
+        footer.classList.add('hidden');
+        body.innerHTML = `
+          <div class="text-center py-6 px-2">
+            <div class="text-6xl mb-3" aria-hidden="true">🎉</div>
+            <h3 class="text-2xl font-extrabold text-emerald-950">${escapeHtml(t.orderConfirmedTitle)}</h3>
+            <p class="mt-2 text-sm text-emerald-900/75">${escapeHtml(t.orderConfirmedSubtitle)}</p>
+
+            <div class="mt-6 text-left bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2 text-sm">
+              <div class="flex justify-between gap-2">
+                <span class="text-emerald-900/70">${escapeHtml(t.orderIdLabel)}</span>
+                <span class="font-bold text-emerald-950 tabular-nums">${escapeHtml(lastConfirmedOrder.orderId)}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-emerald-900/70">${escapeHtml(t.cartTotalWeight)}</span>
+                <span class="font-bold text-emerald-950 tabular-nums">${escapeHtml(lastConfirmedOrder.totalKg)} kg</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-emerald-900/70">${escapeHtml(t.cartPayable)}</span>
+                <span class="font-extrabold text-emerald-950 tabular-nums">₹${escapeHtml(lastConfirmedOrder.totalAmount)}</span>
+              </div>
+              <div class="flex justify-between gap-2 text-amber-800 font-bold pt-2 border-t border-emerald-200/80">
+                <span>${escapeHtml(t.cartSavings)}</span>
+                <span class="tabular-nums">₹${escapeHtml(lastConfirmedOrder.totalSavings)} (${escapeHtml(lastConfirmedOrder.savingsPct)}%)</span>
+              </div>
+            </div>
+
+            <p class="mt-3 text-xs text-emerald-900/60">
+              ${lastConfirmedOrder.synced ? `✅ ${escapeHtml(t.orderSavedNote)}` : `⚠️ Saved locally (Firestore offline or write restricted)`}
+            </p>
+
+            <button
+              type="button"
+              onclick="closeCartModal()"
+              class="mt-6 w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-3 px-5 rounded-xl transition-colors cursor-pointer"
+            >
+              ${escapeHtml(t.orderDoneBtn)}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const summary = getCartSummary();
+
+      if (summary.items.length === 0) {
+        footer.classList.add('hidden');
+        body.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <div class="text-5xl mb-3" aria-hidden="true">🛒</div>
+            <h3 class="text-lg font-bold text-emerald-950">${escapeHtml(t.cartEmptyTitle)}</h3>
+            <p class="mt-1.5 text-sm text-emerald-900/65 max-w-xs mx-auto">${escapeHtml(t.cartEmptyDesc)}</p>
+            <button
+              type="button"
+              onclick="closeCartModal(); document.getElementById('marketplace').scrollIntoView({behavior:'smooth'});"
+              class="mt-5 bg-emerald-900 hover:bg-emerald-800 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
+            >
+              ${escapeHtml(t.cartBrowseBtn)}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      footer.classList.remove('hidden');
+
+      body.innerHTML = summary.items
+        .map((item) => {
+          const displayName = currentLang === 'kn' ? item.nameKn : item.name;
+          return `
+            <div class="flex items-start gap-3.5 p-3.5 bg-emerald-50/40 rounded-xl border border-emerald-900/10">
+              <div class="text-3xl leading-none pt-0.5 shrink-0" aria-hidden="true">${escapeHtml(item.emoji)}</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h4 class="text-sm font-bold text-emerald-950 truncate">${escapeHtml(displayName)}</h4>
+                    <p class="text-xs text-emerald-900/65 tabular-nums">
+                      Grade ${escapeHtml(item.grade)} · ₹${escapeHtml(item.pricePerKg)}/kg
+                      ${item.lineSavings > 0 ? `<span class="text-amber-700 font-semibold"> · Save ₹${escapeHtml(item.lineSavings)}</span>` : ''}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="removeFromCart('${escapeHtml(item.cropId)}')"
+                    class="text-xs text-emerald-900/50 hover:text-red-700 px-1.5 py-0.5 rounded transition-colors cursor-pointer"
+                    aria-label="Remove item"
+                  >🗑️</button>
+                </div>
+
+                <div class="mt-3 flex items-center justify-between gap-3">
+                  <div class="inline-flex items-center gap-1 bg-white border border-emerald-900/15 rounded-lg p-0.5">
+                    <button
+                      type="button"
+                      onclick="changeCartQty('${escapeHtml(item.cropId)}', -1)"
+                      class="w-7 h-7 inline-flex items-center justify-center rounded-md hover:bg-emerald-100 text-emerald-950 font-bold transition-colors cursor-pointer"
+                      aria-label="Decrease quantity by 1 kg"
+                    >➖</button>
+                    <span class="min-w-[48px] text-center text-xs font-bold text-emerald-950 tabular-nums">${escapeHtml(item.qtyKg)} kg</span>
+                    <button
+                      type="button"
+                      onclick="changeCartQty('${escapeHtml(item.cropId)}', 1)"
+                      class="w-7 h-7 inline-flex items-center justify-center rounded-md hover:bg-emerald-100 text-emerald-950 font-bold transition-colors cursor-pointer"
+                      aria-label="Increase quantity by 1 kg"
+                    >➕</button>
+                  </div>
+
+                  <div class="text-right">
+                    <span class="text-sm font-extrabold text-emerald-950 tabular-nums">₹${escapeHtml(item.lineTotal)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      document.getElementById('cartTotalKg').textContent = `${summary.totalKg} kg`;
+      document.getElementById('cartMarketTotal').textContent = `₹${summary.marketTotal}`;
+      document.getElementById('cartSavingsAmount').textContent = `₹${summary.savings} (${summary.savingsPct}%)`;
+      document.getElementById('cartGrandTotal').textContent = `₹${summary.grandTotal}`;
+    }
+
+    // =========================================================================
+    // Confirm Order -> Save to Firestore "orders" Collection
+    // =========================================================================
+    async function confirmOrder() {
+      const summary = getCartSummary();
+      if (summary.items.length === 0) return;
+
+      const btn = document.getElementById('confirmOrderBtn');
+      const label = document.getElementById('confirmOrderLabel');
+      const t = TRANSLATIONS[currentLang];
+      const buyerName = (document.getElementById('buyerNameInput').value || '').trim() || 'Guest Buyer';
+      const buyerPhone = (document.getElementById('buyerPhoneInput').value || '').trim();
+
+      btn.disabled = true;
+      label.textContent = t.btnConfirming;
+
+      const orderPayload = {
+        buyerName,
+        buyerPhone,
+        items: summary.items.map((item) => ({
+          cropId: item.cropId,
+          name: item.name,
+          grade: item.grade,
+          farmer: item.farmer,
+          village: item.village,
+          qtyKg: item.qtyKg,
+          pricePerKg: item.pricePerKg,
+          lineTotal: item.lineTotal
+        })),
+        totalKg: summary.totalKg,
+        marketValue: summary.marketTotal,
+        totalAmount: summary.grandTotal,
+        totalSavings: summary.savings,
+        savingsPct: summary.savingsPct,
+        status: 'confirmed',
+        createdAt: db && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
+      };
+
+      let orderId = 'FH-' + Math.floor(100000 + Math.random() * 900000);
+      let synced = false;
+
+      try {
+        if (!db) throw new Error('Firestore not initialized');
+        const ref = await db.collection('orders').add(orderPayload);
+        orderId = ref.id.slice(0, 8).toUpperCase();
+        synced = true;
+        showToast('🎉 Order confirmed & saved to Firestore!');
+      } catch (err) {
+        console.warn('Firestore order save error:', err);
+        showToast('Order confirmed locally (Firestore write unavailable).', 'warning');
+      } finally {
+        btn.disabled = false;
+        label.textContent = t.btnConfirmOrder;
+      }
+
+      lastConfirmedOrder = {
+        orderId,
+        totalKg: summary.totalKg,
+        totalAmount: summary.grandTotal,
+        totalSavings: summary.savings,
+        savingsPct: summary.savingsPct,
+        synced
+      };
+
+      // Reset cart and buyer inputs
+      cart = {};
+      document.getElementById('buyerNameInput').value = '';
+      document.getElementById('buyerPhoneInput').value = '';
+      updateCartBadge();
+      renderCrops();
+      renderCartModal();
+    }
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('cartModal').classList.contains('hidden')) {
+        closeCartModal();
+      }
+    });
+
+    // =========================================================================
+    // Boot
+    // =========================================================================
+    applyTranslations();
+    mergeCrops();
+    renderCrops();
+    updateCartBadge();
+    subscribeToFirestoreCrops();
+  </script>
+</body>
+</html>

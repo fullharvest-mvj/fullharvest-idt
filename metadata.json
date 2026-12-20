@@ -1,0 +1,6 @@
+{
+  "name": "FullHarvest",
+  "description": "Every Harvest Has Value — Farm-to-buyer marketplace connecting Indian farmers with households, restaurants, and processors across Grade A, B, and C harvests.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
